@@ -1,0 +1,8 @@
+# Camera HAL (Lyric): drop the default 6-way rear logical camera (requires the ultrawide)
+# and expose a wide+tele logical camera instead.
+vendor.camera.debug.expose_hexa_logical_rear_cam_only=false
+vendor.camera.debug.expose_logical_rear_cam_only=true
+# Pixel Camera (GCam): treat the widest lens as the main camera (no ultrawide present),
+# and disable the wide+ultrawide face-deblur fusion that needs an ultrawide RAW stream.
+camera.p20_lens_setup=0
+camera.falcon_enabled=0

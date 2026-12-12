@@ -1,0 +1,6 @@
+id=rear_cam_no_uw
+name=Rear Camera Without Ultrawide
+version=v1.0
+versionCode=1
+author=jiangmuran
+description=Pixel 10 Pro 超广角排线/模组故障的软件绕过方案：让相机 HAL 把后置摄像头组合成「主摄+长焦」（不含超广角），并让 Pixel 相机适配该布局。只设置系统属性，不改任何系统文件；禁用或删除本模块后重启即恢复原状。
