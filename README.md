@@ -1,10 +1,18 @@
 # Pixel 10 Pro：超广角故障后恢复后置摄像头（Magisk 模块）
 
+**中文** · [English](README_EN.md)
+
 Pixel 10 Pro（`blazer`）的超广角摄像头一旦硬件失联（排线松动、模组损坏），**整个后置摄像头都会消失**：主摄、长焦明明是好的，也一起打不开，系统手电筒也跟着不可用。
 
 这个仓库记录了原因、绕过方案和所有试过的参数，并提供一个只设置系统属性的 Magisk 模块：让后置摄像头以「主摄 + 长焦」的组合重新出现。
 
-> English summary: on a Pixel 10 Pro whose ultrawide camera fails to probe, the camera HAL drops the whole rear logical camera. Four system properties (two Lyric HAL debug props, two Pixel Camera flags) bring back a wide+tele rear camera without touching any system file. See [Parameters](#参数对照表).
+| 文档 | 内容 |
+|---|---|
+| 本页 | 现象、原因、解决方案、Pixel 10 Pro 的参数对照表 |
+| [docs/GCAM_FLAGS.md](docs/GCAM_FLAGS.md) | Pixel 相机内部开关：怎么覆盖、Pixel 6 到 Pixel 10 各机型系列的默认值、机型识别表 |
+| [docs/METHODOLOGY.md](docs/METHODOLOGY.md) | 这些参数是怎么找出来的，换机型或换版本时怎么重做一遍 |
+| [docs/data/](docs/data) | 原始数据：1065 个相机开关名、按机型的默认值 CSV、1856 个 HAL 属性名 |
+| [tools/](tools) | 分析用的四个脚本 |
 
 ## 适用范围
 
@@ -193,7 +201,7 @@ HAL 按下表顺序依次判断，命中第一个为真的模式。`hexa` 未设
 
 ### Pixel 相机内部开关
 
-Pixel 相机的内部开关可以用同名系统属性覆盖（它先读 `<名字>`，再读 `persist.<名字>`）。
+Pixel 相机的内部开关可以用同名系统属性覆盖，相机进程启动时读取一次。全部开关名、各机型默认值和取值规则见 [docs/GCAM_FLAGS.md](docs/GCAM_FLAGS.md)。
 
 | 属性 | 本方案的值 | 作用 | 不设的后果 |
 |---|---|---|---|
@@ -213,6 +221,16 @@ Pixel 相机的内部开关可以用同名系统属性覆盖（它先读 `<名�
 ### 没有试过、可能相关的属性
 
 `vendor.camera.debug.ftr_params.*`、`vendor.camera.debug.multicam.dynamic_lock_cam_enabled`、`vendor.camera.debug.multicam.follower_cam`、`vendor.camera.debug.st_force_cameras`，以及 Pixel 相机一侧的 `camera.tele_lens`、`camera.manual_max_tele_zoom`、`camera.manual_max_wide_zoom`。如果有人想修高倍变焦的崩溃，可以从这里入手。
+
+## 换一台机型怎么办
+
+本页的 HAL 属性和摄像头 ID 只在 Pixel 10 Pro 上验证过。别的 Pixel 遇到「坏一颗镜头、整个后摄消失」时，思路相同但参数要重新找：
+
+1. 用下面的命令确认是哪颗镜头 `Not present`、逻辑摄像头有哪些成员。
+2. 在自己机器的 HAL 里列出 `expose_*` 一类的属性，逐个实测哪种组合不含坏掉的那颗。步骤见 [docs/METHODOLOGY.md](docs/METHODOLOGY.md)。
+3. Pixel 相机一侧，查 [docs/GCAM_FLAGS.md](docs/GCAM_FLAGS.md) 里自己机型那一列。`camera.p20_lens_setup` 在 Pixel 6 到 Pixel 10 的所有机型上默认都是开的，`camera.falcon_enabled` 除 Pixel 6a 外也都是开的，缺超广角时大概率同样需要关掉；其余依赖超广角的功能按闪退堆栈逐个找。
+
+Pixel 相机的开关表来自通用 APK，对各机型都适用；HAL 属性表（[docs/data/hal-props-blazer.txt](docs/data/hal-props-blazer.txt)）只来自 Pixel 10 Pro，其他机型仅供参考。
 
 ## 排查方法备忘
 
